@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Lecture Mind Maps</title>
+<meta name="claude:search" content="A mind map app for studying university lectures, similar in idea to Xmind. The lecture topic sits in the centre with coloured branches of keywords; tapping a point opens its fuller explanation and slide number. The user can zoom, pan, fold, add, edit, move and delete points, and group lectures by subject.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mind Maps"><meta name="theme-color" content="#0b1f4b">
+<script>
+// The installable (offline) copy links its icon and manifest; the claude.ai copy has no such files.
+if(!window.claude)for(const[r,h]of[['manifest','manifest.webmanifest'],['apple-touch-icon','icon-180.png'],['icon','icon-192.png']]){const l=document.createElement('link');l.rel=r;l.href=h;document.head.append(l)}
+</script>
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--panel:light-dark(#fff,#101b3a);--ink:light-dark(#0b1f4b,#e9eefb);--soft:light-dark(#53618a,#a5b2d6);--line:light-dark(#ccd4e6,#2c3a63);--hover:light-dark(#eaf0fc,#1c2a52);--band:#0b1f4b;--hot:light-dark(#c70d52,#ff6fa3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Red Hat Text',system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+h1,h2,h3{font-family:'Red Hat Display',system-ui,sans-serif;font-weight:700;margin:0;line-height:1.2}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;min-height:44px;padding:6px 14px;font-weight:500}
+button:hover:not(:disabled){background:var(--hover)}button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--band);color:#fff;border-color:var(--band)}:root[data-theme=dark] button.main{border-color:#5a78c9}
+button.danger{color:var(--hot)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input,textarea,select{width:100%;border:1px solid var(--soft);border-radius:8px;background:var(--bg);padding:10px;min-height:44px}
+textarea{resize:vertical;min-height:170px}label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+header{background:var(--band);color:#fff;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 6px calc(12px + env(safe-area-inset-left));flex:none}
+header button{background:transparent;border-color:#5a6c9c;color:#fff}header button:hover:not(:disabled){background:#1f3873}
+.ttl{flex:1;overflow:hidden}.ttl *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ttl h1{font-size:18px}.ttl p{margin:0;font-size:13px;color:#c3cee9}
+#status{font-size:13px;color:#dfe7fa;text-align:right;max-width:190px;line-height:1.25}#status.bad{color:#ffc2d6;font-weight:600}
+main{flex:1;position:relative;overflow:hidden}
+#stage{position:absolute;inset:0;touch-action:none;overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stage.pan{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#edges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+#edges path{fill:none;stroke:var(--c);stroke-width:2}
+.pt{position:absolute;left:0;top:0;width:max-content;max-width:230px;--c:#1d5fd1}
+.pt .lb{display:block;min-height:0;text-align:start;line-height:1.3;padding:7px 12px;border:1.5px solid color-mix(in oklab,var(--c) 45%,var(--bg));border-radius:9px;background:var(--bg);font-size:15px;touch-action:none}
+.pt.d0 .lb{background:var(--band);color:#fff;border-color:light-dark(#0b1f4b,#8ea9ee);font:700 21px/1.2 'Red Hat Display',system-ui,sans-serif;padding:18px 22px;border-radius:14px;text-align:center}
+.pt.d1 .lb{background:var(--c);border-color:var(--c);color:#fff;font-weight:600;font-size:17px;padding:9px 14px}
+.pt.d2 .lb{background:color-mix(in oklab,var(--c) 15%,var(--bg));font-weight:600}
+.pt.sel .lb{outline:3px solid var(--hot);outline-offset:2px}
+.pt.into .lb{outline:3px dashed var(--hot);outline-offset:3px}
+.pt.before::before,.pt.after::after{content:'';position:absolute;left:0;right:0;height:4px;border-radius:2px;background:var(--hot)}.pt.before::before{top:-7px}.pt.after::after{bottom:-7px}
+.pt.moving{opacity:.35}
+.tag{display:block;font-size:13px;font-weight:600;line-height:1.3;margin-top:2px;color:var(--hot)}.d0 .tag,.d1 .tag{color:#fff}
+.fold{position:absolute;top:50%;translate:0 -50%;width:24px;height:24px;min-height:0;padding:0;border-radius:12px;border:1.5px solid var(--ec);background:var(--bg);font-size:13px;font-weight:600;line-height:1;z-index:1}
+.fold::after{content:'';position:absolute;inset:-9px}
+.pt.r .fold{left:calc(100% + 3px)}.pt.l .fold{right:calc(100% + 3px)}
+.ghost{position:fixed;z-index:20;pointer-events:none;background:var(--panel);border:2px solid var(--hot);border-radius:9px;padding:6px 12px;font-weight:600;translate:14px 14px;max-width:240px}
+#tools{position:absolute;left:50%;translate:-50% 0;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;z-index:2;box-shadow:0 4px 18px #0b1f4b26}
+#tools button{white-space:nowrap}#zl{min-width:62px;align-self:center;text-align:center;font-size:14px}
+#lib,#info{position:absolute;top:0;bottom:0;background:var(--panel);z-index:4;overflow-y:auto;padding:16px;overscroll-behavior:contain;box-shadow:0 0 24px #0b1f4b33}
+#lib{left:0;width:min(330px,88vw);padding-left:calc(16px + env(safe-area-inset-left));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#info{right:0;width:360px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.top h2{font-size:22px;overflow-wrap:anywhere;padding-top:6px}
+#lib h3{font-size:16px}.sub{margin-top:18px}.row{display:flex;gap:6px;align-items:center;margin-top:6px}.row>:first-child{flex:1;text-align:start}
+.row .on{background:var(--band);color:#fff}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.src{color:var(--soft);font-size:14px;font-weight:500;margin:8px 0}.src.add{color:var(--hot);font-weight:600}
+#note{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+#empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;gap:12px;pointer-events:none}#empty button{pointer-events:auto;justify-self:center}#empty p{margin:0;max-width:46ch}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);width:min(480px,92vw);padding:20px;max-height:88dvh;overflow:auto}dialog::backdrop{background:#070f2699}
+dialog h2{font-size:22px}dialog p{white-space:pre-line}
+.opts{max-height:46dvh;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:8px}.opts button{display:block;width:100%;border:0;border-radius:0;text-align:start}
+@media(max-width:900px){#info{top:auto;left:0;width:auto;max-height:52%;border-radius:16px 16px 0 0}}
+@media(max-width:760px){header{gap:6px}#status{max-width:92px}.wide{display:none}#tools button{padding:6px 10px}}
+@media(max-width:480px){#zl{display:none}#tools{gap:4px}#tools button{font-size:14px;padding:6px 8px}}
+</style></head><body>
+<header>
+ <button id="bLib" aria-expanded="false" aria-controls="lib">Lectures</button>
+ <div class="ttl"><h1 id="hLec">Lecture Mind Maps</h1><p id="hSub"></p></div>
+ <div id="status" role="status">Loading</div>
+ <button id="bUndo" disabled>Undo</button><button id="bRedo" class="wide" disabled>Redo</button>
+</header>
+<main>
+ <div id="stage" aria-label="Mind map"><div id="world"><svg id="edges" aria-hidden="true"></svg></div></div>
+ <div id="empty" hidden><h2 id="eT"></h2><p id="eP"></p><button id="eB" class="main">Open lectures</button></div>
+ <div id="tools"><button id="bOut" aria-label="Zoom out">−</button><span id="zl">100%</span><button id="bIn" aria-label="Zoom in">+</button><button id="bFit" class="main">Fit to screen</button><button id="bFold">Fold all</button><button id="bOpen">Unfold all</button></div>
+ <nav id="lib" hidden aria-label="Lectures"></nav>
+ <aside id="info" hidden aria-label="Point details"></aside>
+</main>
+<dialog id="dlg"></dialog><input type="file" id="file" accept=".json,application/json" hidden>
+<script>
+{
+/* ---------- small helpers ---------- */
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const k in props){if(k==='class')e.className=props[k];else if(k.startsWith('aria-'))e.setAttribute(k,props[k]);else e[k]=props[k]}e.append(...kids.filter(k=>k!=null));return e};
+const btn=(text,fn,cls='')=>el('button',{type:'button',class:cls,onclick:fn},text);
+const newId=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const pref=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('lm-'+k));v===null?localStorage.removeItem('lm-'+k):localStorage.setItem('lm-'+k,JSON.stringify(v))}catch{return null}};
+const inClaude=!!window.claude;
+
+/* ---------- records: subjects, lectures and points, each with a time stamp; the newest version of a record wins ---------- */
+const FIELDS={subject:['name'],lecture:['subject','name'],point:['lecture','parent','text','note','slide','by']};
+const clean=r=>{
+  if(!r||typeof r!=='object'||!Object.hasOwn(FIELDS,r.kind)||!/^[\w-]{1,80}$/.test(r.id))return null;
+  const o={id:r.id,kind:r.kind};
+  for(const f of FIELDS[r.kind])o[f]=typeof r[f]==='string'?r[f].slice(0,20000):'';
+  o.order=Number.isFinite(r.order)?r.order:0;
+  if(r.edited)o.edited=true;if(r.del)o.del=true;
+  o.t=Number.isFinite(r.t)?r.t:0;return o};
+const recs=new Map();
+const newer=(a,b)=>!b||a.t>b.t||(a.t===b.t&&JSON.stringify(a)>JSON.stringify(b));
+const alive=(kind,test=()=>true)=>[...recs.values()].filter(r=>r.kind===kind&&!r.del&&test(r)).sort((a,b)=>a.order-b.order||(a.id<b.id?-1:1));
+const live=id=>{const r=recs.get(id);return r&&!r.del?r:null};
+
+/* ---------- storage on this device (IndexedDB) ---------- */
+let idb=null,localOK=true;
+const openLocal=()=>new Promise((ok,no)=>{const q=indexedDB.open('lecture-map',1);q.onupgradeneeded=()=>q.result.createObjectStore('records',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const loadLocal=()=>new Promise((ok,no)=>{const q=idb.transaction('records').objectStore('records').getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+/* The device can close the page before IndexedDB finishes, so each change also waits in localStorage until it has. */
+const waiting=new Map(),noteWaiting=()=>pref('waiting',waiting.size?[...waiting.values()]:null);
+const saveLocal=list=>{
+  if(!list.length)return Promise.resolve();
+  list.forEach(r=>waiting.set(r.id,r));noteWaiting();
+  if(!idb)return Promise.resolve();
+  return new Promise((ok,no)=>{const x=idb.transaction('records','readwrite');list.forEach(r=>x.objectStore('records').put(r));x.commit?.();x.oncomplete=ok;x.onerror=x.onabort=()=>no(x.error)}).then(()=>{localOK=true;list.forEach(r=>waiting.get(r.id)===r&&waiting.delete(r.id));noteWaiting()},()=>{localOK=false}).finally(showStatus)};
+const tabs=self.BroadcastChannel?new BroadcastChannel('lecture-map'):null;
+if(tabs)tabs.onmessage=e=>merge(e.data,false);
+
+/* Take in records from another tab, device or file. Returns how many were newer. */
+const merge=(list,tell=true)=>{
+  const got=[];for(const x of list){const r=clean(x);if(r&&newer(r,recs.get(r.id))){recs.set(r.id,r);got.push(r)}}
+  if(got.length){saveLocal(got);if(tell)tabs?.postMessage(got);refresh()}
+  return got.length};
+
+/* ---------- edits, undo, redo ---------- */
+const undo=[],redo=[];
+const put=list=>{
+  const out=list.map(r=>clean({...r,t:Math.max(Date.now(),(recs.get(r.id)?.t||0)+1)}));
+  out.forEach(r=>recs.set(r.id,r));saveLocal(out);tabs?.postMessage(out);sync.changed();refresh()};
+const commit=list=>{
+  const before=list.map(r=>recs.get(r.id)||{...r,del:true});
+  undo.push([before,list]);if(undo.length>100)undo.shift();redo.length=0;put(list)};
+const step=(from,to,i)=>{leaveEdit();const s=from.pop();if(s){to.push(s);put(s[i])}};
+
+/* ---------- sync: one of two services, same records ---------- */
+let state='start',problem='';
+const setState=(s,p='')=>{state=s;problem=p;showStatus()};
+const showStatus=()=>{
+  const s=$('status');let t,bad=false;
+  if(!localOK&&state!=='saved'){t='Not saved: storage is unavailable';bad=true}
+  else if(state==='error'){t=problem||'Not synced. Will retry';bad=true}
+  else if(!navigator.onLine)t='Offline. Saved on this device';
+  else t={start:'Connecting',saving:'Saving',saved:'Saved and synced',local:'Saved on this device only'}[state];
+  if(s.textContent!==t)s.textContent=t;s.classList.toggle('bad',bad)};
+
+/* claude.ai page database */
+const claudeSync={
+  db:null,server:new Map(),ready:false,busy:false,timer:0,
+  async start(){
+    setState('start');this.db=await window.claude.use('db').catch(()=>null);
+    if(!this.db)return setState('local');
+    const slow=setTimeout(()=>{if(!this.ready)setState('error','Can’t reach your synced copy yet')},10000);
+    this.db.collection('records').onSnapshot(s=>{
+      const docs=s.docs.map(d=>clean(d.data())).filter(Boolean);
+      if(!s.metadata.fromCache){clearTimeout(slow);this.ready=true;this.server=new Map(docs.map(r=>[r.id,r]))}
+      merge(docs);loaded=loaded||this.ready;if(this.ready)this.push();refresh()
+    },()=>{clearTimeout(slow);this.db=null;loaded=true;setState('error','Sync stopped. Reload the page');refresh()})},
+  changed(){if(this.db){if(this.ready)setState('saving');clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),300)}},
+  async push(){
+    if(this.busy||!this.ready||!this.db)return;this.busy=true;
+    try{for(;;){
+      const r=[...recs.values()].find(r=>newer(r,this.server.get(r.id)));if(!r)break;
+      setState('saving');await this.db.doc('records/'+r.id).set({...r});this.server.set(r.id,r)}
+      setState('saved')
+    }catch(e){
+      if(e?.code==='quota_exceeded')setState('error','Not synced: online storage is full');
+      else{setState('error');clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),6000)}
+    }finally{this.busy=false}},
+  now(){this.push()}};
+
+/* A private GitHub repository: one JSON file per lecture in maps/ */
+const ghSync={
+  cfg:pref('github'),seen:new Map(),busy:false,again:false,timer:0,
+  async call(path,opt={},accept='application/vnd.github+json'){
+    const r=await fetch('https://api.github.com/repos/'+this.cfg.repo+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+this.cfg.token,Accept:accept,'X-GitHub-Api-Version':'2022-11-28'}});
+    if(!r.ok)throw Object.assign(Error('GitHub '+r.status),{status:r.status});return r},
+  async check(cfg){
+    const old=this.cfg;this.cfg=cfg;
+    try{const r=await(await this.call('')).json();
+      if(!r.private)throw Error('That repository is public. Use a private one, so your lecture notes stay private.');
+      if(r.permissions&&!r.permissions.push)throw Error('That token can read the repository but not save to it.');
+    }catch(e){this.cfg=old;throw e.status?Error(e.status===401?'GitHub did not accept that token.':'GitHub can’t find that repository with that token.'):e}
+    this.seen.clear();pref('github',cfg)},
+  start(){loaded=true;if(!this.cfg)return setState('local');this.now();
+    setInterval(()=>document.visibilityState==='visible'&&this.now(),30000)},
+  changed(){if(this.cfg){setState('saving');clearTimeout(this.timer);this.timer=setTimeout(()=>this.now(),2000)}},
+  files(){const f=new Map();for(const r of recs.values()){const n=r.kind==='point'?r.lecture+'.json':'library.json';if(!f.has(n))f.set(n,[]);f.get(n).push(r)}
+    return new Map([...f].map(([n,l])=>[n,'[\n'+l.sort((a,b)=>a.id<b.id?-1:1).map(r=>JSON.stringify(r)).join(',\n')+'\n]\n']))},
+  async now(){
+    if(!this.cfg||!navigator.onLine)return showStatus();
+    if(this.busy){this.again=true;return}this.busy=true;
+    try{let tries=0;do{this.again=false;
+      const list=await this.call('/contents/maps').then(r=>r.json(),e=>{if(e.status===404)return[];throw e});
+      for(const f of list){if(!f.name.endsWith('.json')||this.seen.get(f.name)?.sha===f.sha)continue;
+        const text=await(await this.call('/contents/maps/'+encodeURIComponent(f.name),{},'application/vnd.github.raw+json')).text();
+        merge(JSON.parse(text));this.seen.set(f.name,{sha:f.sha,text})}
+      for(const[name,text]of this.files()){const old=this.seen.get(name);if(old?.text===text)continue;
+        setState('saving');let bin='';for(const b of new TextEncoder().encode(text))bin+=String.fromCharCode(b);
+        try{const r=await(await this.call('/contents/maps/'+encodeURIComponent(name),{method:'PUT',body:JSON.stringify({message:'Update '+name,content:btoa(bin),...(old&&{sha:old.sha})})})).json();
+          this.seen.set(name,{sha:r.content.sha,text})
+        }catch(e){if((e.status===409||e.status===422)&&tries++<4){this.again=true;break}throw e}}
+      }while(this.again);
+      setState('saved')
+    }catch(e){setState('error',e.status===401?'Sync token expired. Open Lectures, Sync':'')}
+    finally{this.busy=false}}};
+const sync=inClaude?claudeSync:ghSync;
+let loaded=false;
+addEventListener('online',()=>{showStatus();sync.now()});addEventListener('offline',showStatus);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync.now();else if(editing)keepDraft()});
+
+/* ---------- current lecture and its tree ---------- */
+let lec=pref('lecture'),sel=null,folded=new Set(),tree=null,view={x:0,y:0,k:1},viewSet=false;
+const COLORS=['#1d5fd1','#b80f55','#0a7568','#b04a00','#6a3fc4','#0b6f96','#8a5a00','#a3318f'];
+const buildTree=()=>{
+  const pts=alive('point',p=>p.lecture===lec);if(!pts.length)return null;
+  const by=new Map(pts.map(p=>[p.id,{p,kids:[],up:null}])),root=by.get((pts.find(p=>!p.parent)||pts[0]).id);
+  for(const n of by.values())if(n!==root){n.up=by.get(n.p.parent)||root;n.up.kids.push(n)}
+  const seen=new Set(),walk=n=>{if(seen.has(n))return;seen.add(n);n.kids.forEach(walk)};walk(root);
+  // Two devices can move points into each other; bring any such loop back under the centre.
+  for(const n of by.values())if(!seen.has(n)){n.up.kids.splice(n.up.kids.indexOf(n),1);n.up=root;root.kids.push(n);walk(n)}
+  const leaves=(n,d)=>{n.d=d;n.leaf=n.kids.reduce((s,c)=>s+leaves(c,d+1),0)||1;return n.leaf};leaves(root,0);
+  let sum=0;root.side=1;
+  root.kids.forEach((c,i)=>{const side=sum+c.leaf/2<=root.leaf/2||!i?1:-1;sum+=c.leaf;
+    const paint=n=>{n.side=side;n.c=COLORS[i%COLORS.length];n.kids.forEach(paint)};paint(c)});
+  return{root,by}};
+const openLecture=id=>{
+  leaveEdit();lec=id;sel=null;pref('lecture',id);viewSet=false;folded=new Set(pref('fold-'+id)||[]);
+  if(!pref('fold-'+id)){tree=buildTree();if(tree)for(const n of tree.by.values())if(n.d>=2&&n.kids.length)folded.add(n.p.id)}
+  refresh()};
+const keepFolds=()=>pref('fold-'+lec,[...folded]);
+
+/* ---------- drawing ---------- */
+const nodes=new Map(),stage=$('stage'),world=$('world');
+const makeNode=id=>{
+  const text=el('span'),tag=el('span',{class:'tag'}),lb=el('button',{type:'button',class:'lb'},text,tag),fold=el('button',{type:'button',class:'fold'}),box=el('div',{class:'pt'},lb,fold);
+  box.dataset.id=id;lb.onclick=e=>{if(e.detail===0)select(id)};fold.onclick=e=>{if(e.detail===0)toggle(id)};
+  world.append(box);const o={box,lb,text,tag,fold};nodes.set(id,o);return o};
+const TAGS={claude:'Added by Claude',mine:'Mine'};
+const drawMap=()=>{
+  tree=buildTree();const shown=new Set();
+  if(tree){const walk=n=>{shown.add(n.p.id);n.open=!folded.has(n.p.id)||!n.up;if(n.open)n.kids.forEach(walk)};walk(tree.root)}
+  for(const[id,o]of nodes)if(!shown.has(id)){o.box.remove();nodes.delete(id)}
+  if(!tree)return $('edges').replaceChildren();
+  for(const id of shown){
+    const n=tree.by.get(id),o=nodes.get(id)||makeNode(id),t=TAGS[n.p.by]||'';
+    o.box.className=`pt d${Math.min(n.d,3)} ${n.side>0?'r':'l'}${id===sel?' sel':''}`;
+    if(n.c){o.box.style.setProperty('--c',n.c);o.box.style.setProperty('--ec',`light-dark(${n.c},color-mix(in oklab,${n.c} 55%,white))`)}
+    if(o.text.textContent!==n.p.text)o.text.textContent=n.p.text;
+    o.tag.textContent=t;o.tag.hidden=!t;
+    o.fold.hidden=!n.kids.length||!n.up;o.fold.textContent=n.open?'−':n.kids.length;
+    o.fold.setAttribute('aria-label',(n.open?'Fold ':'Unfold ')+n.p.text);o.fold.setAttribute('aria-expanded',n.open)}
+  for(const id of shown){const n=tree.by.get(id),b=nodes.get(id).box;n.w=b.offsetWidth;n.h=b.offsetHeight}
+  const gap=n=>n.d<=1?22:10,kidsH=(k)=>k.reduce((s,c,i)=>s+c.H+(i?gap(c):0),0);
+  const size=n=>{const k=n.open?n.kids:[];k.forEach(size);n.H=n.up?Math.max(n.h,kidsH(k)):0};size(tree.root);
+  const place=(k,x,mid,side)=>{let y=mid-kidsH(k)/2;for(const c of k){c.x=side>0?x:x-c.w;c.y=y+c.H/2-c.h/2;if(c.open)place(c.kids,side>0?c.x+c.w+58:c.x-58,y+c.H/2,side);y+=c.H+gap(c)}};
+  const r=tree.root;r.x=-r.w/2;r.y=-r.h/2;
+  for(const s of[1,-1])place(r.kids.filter(c=>c.side===s),s*(r.w/2+76),0,s);
+  const paths=[];
+  for(const id of shown){const n=tree.by.get(id);nodes.get(id).box.style.transform=`translate(${n.x}px,${n.y}px)`;
+    if(n.up){const u=n.up,x1=u.up?(n.side>0?u.x+u.w:u.x):0,y1=u.y+u.h/2,x2=n.side>0?n.x:n.x+n.w,y2=n.y+n.h/2,m=u.up?(x1+x2)/2+n.side*10:n.side*(r.w/2+30);
+      const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`);p.style.setProperty('--c',`light-dark(${n.c},color-mix(in oklab,${n.c} 55%,white))`);paths.push(p)}}
+  $('edges').replaceChildren(...paths);
+  if(!viewSet&&stage.clientWidth){fit();viewSet=true}};
+const applyView=()=>{world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;$('zl').textContent=Math.round(view.k*100)+'%'};
+/* Keep the toolbar clear of the details panel */
+const placeTools=()=>{const i=$('info'),t=$('tools').style,W=stage.clientWidth,wide=!i.hidden&&i.offsetWidth<W*.9;t.left=wide?(W-i.offsetWidth)/2+'px':'';t.bottom=!i.hidden&&!wide?i.offsetHeight+8+'px':''};
+/* The part of the map area that no panel covers */
+const room=()=>{
+  const W=stage.clientWidth,H=stage.clientHeight,i=$('info'),r={x:0,y:0,w:W,h:H-74};
+  if(!i.hidden){if(i.offsetWidth<W*.9)r.w-=i.offsetWidth;else r.h=H-i.offsetHeight-74}
+  return r};
+const fit=()=>{
+  if(!tree)return;let a=1e9,b=1e9,c=-1e9,d=-1e9;
+  for(const id of nodes.keys()){const n=tree.by.get(id),e=n.kids.length&&!n.open?30:0;a=Math.min(a,n.x-(n.side<0?e:0));b=Math.min(b,n.y);c=Math.max(c,n.x+n.w+(n.side>0?e:0));d=Math.max(d,n.y+n.h)}
+  const r=room(),k=Math.min(1.4,(r.w-32)/(c-a),(r.h-32)/(d-b));
+  view={k:Math.max(k,.04),x:0,y:0};view.x=r.x+r.w/2-(a+c)/2*view.k;view.y=r.y+r.h/2-(b+d)/2*view.k;applyView()};
+const zoomAt=(x,y,f)=>{const k=Math.min(4,Math.max(.04,view.k*f));f=k/view.k;view={k,x:x-(x-view.x)*f,y:y-(y-view.y)*f};applyView()};
+const zoomMid=f=>{const r=room();zoomAt(r.x+r.w/2,r.y+r.h/2,f)};
+const reveal=id=>{const n=tree?.by.get(id);if(!n||n.x==null)return;const r=room(),x=view.x+n.x*view.k,y=view.y+n.y*view.k,w=n.w*view.k,h=n.h*view.k,p=20;
+  if(x+w>r.x+r.w-p)view.x-=x+w-(r.x+r.w-p);else if(x<r.x+p)view.x+=r.x+p-x;
+  if(y+h>r.y+r.h-p)view.y-=y+h-(r.y+r.h-p);else if(y<r.y+p)view.y+=r.y+p-y;applyView()};
+const toggle=id=>{
+  const old=tree.by.get(id),x=old.x,y=old.y;folded.has(id)?folded.delete(id):folded.add(id);keepFolds();drawMap();
+  const n=tree.by.get(id);view.x+=(x-n.x)*view.k;view.y+=(y-n.y)*view.k;applyView()}; // the tapped point stays under the finger
+const foldAll=on=>{if(!tree)return;leaveEdit();folded=new Set(on?[...tree.by.values()].filter(n=>n.d>=1&&n.kids.length).map(n=>n.p.id):[]);if(on&&sel&&tree.by.get(sel)?.d>1)sel=null;keepFolds();refresh();fit()};
+const unfoldTo=id=>{for(let n=tree?.by.get(id)?.up;n;n=n.up)folded.delete(n.p.id);keepFolds()};
+
+/* ---------- details panel ---------- */
+let editing=null; // {id} for a change, {parent} for a new point
+const select=id=>{leaveEdit();sel=id;refresh();if(id)reveal(id)};
+const keepDraft=()=>pref('draft',{...editing,lec,text:$('fText').value,note:$('fNote').value});
+const startEdit=(e,draft)=>{leaveEdit();editing=e;drawInfo(draft);$('fText').focus();if(!draft)$('fText').select();keepDraft();if(sel)reveal(sel)};
+const saveEdit=()=>{
+  const e=editing,text=$('fText').value.trim(),note=$('fNote').value.trim();editing=null;pref('draft',null);
+  if(e.id){const p=live(e.id);if(p&&text&&(text!==p.text||note!==p.note))commit([{...p,text,note,edited:true}])}
+  else if(text&&live(e.parent)){const p=live(e.parent),id=newId(),k=tree.by.get(p.id).kids;folded.delete(p.id);keepFolds();sel=id;
+    commit([{id,kind:'point',lecture:lec,parent:p.id,text,note,slide:'',by:'mine',order:k.length?k.at(-1).p.order+1:1}])}};
+const leaveEdit=()=>{if(editing)saveEdit()};
+const drawInfo=draft=>{fillInfo(draft);placeTools()};
+const fillInfo=draft=>{
+  const box=$('info');
+  if(editing){
+    const p=live(editing.id)||{text:'',note:''},done=()=>{saveEdit();refresh();if(sel)reveal(sel)},stop=()=>{editing=null;pref('draft',null);refresh()};
+    const f=el('form',{onsubmit:e=>{e.preventDefault();done()},oninput:keepDraft},
+      el('h2',{},editing.id?'Edit point':'New point'),
+      el('label',{htmlFor:'fText'},'Keywords on the map'),el('input',{id:'fText',value:draft?.text??p.text,maxLength:120,required:true,autocomplete:'off'}),
+      el('label',{htmlFor:'fNote'},'Fuller explanation'),el('textarea',{id:'fNote',value:draft?.note??p.note}),
+      el('div',{class:'act'},el('button',{type:'submit',class:'main'},'Save'),btn('Cancel',stop)));
+    f.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();stop()}else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))f.requestSubmit()};
+    box.replaceChildren(f);box.hidden=false;return}
+  const n=sel&&tree?.by.get(sel);if(!n){sel=null;box.hidden=true;return}
+  const p=n.p,slide=p.slide?(p.slide.includes(',')?'slides ':'slide ')+p.slide:'the slides';
+  const from=p.by==='mine'?'Added by you':p.by==='claude'?'Added by Claude, not in the slides':'From '+slide+(p.edited?', edited by you':'');
+  const act=el('div',{class:'act'},btn('Edit',()=>startEdit({id:p.id}),'main'),btn('Add point under this',()=>startEdit({parent:p.id})));
+  if(n.up){const i=n.up.kids.indexOf(n),nudge=d=>{const u=n.up.kids.map(k=>k.p);u.splice(i,1);u.splice(i+d,0,p);reorder(u,p,n.up.p.id)};
+    const up=btn('Move up',()=>nudge(-1)),dn=btn('Move down',()=>nudge(1));up.disabled=!i;dn.disabled=i===n.up.kids.length-1;
+    act.append(btn('Move to…',()=>moveTo(n)),up,dn,btn('Delete',()=>removePoint(n),'danger'))}
+  box.replaceChildren(el('div',{class:'top'},el('h2',{},p.text),btn('Close',()=>select(null))),el('p',{class:'src'+(p.by==='slides'?'':' add')},from),el('p',{id:'note'},p.note||'No explanation yet. Use Edit to add one.'),act);
+  box.hidden=false};
+
+/* ---------- moving and deleting points ---------- */
+const inside=(n,top)=>{for(;n;n=n.up)if(n===top)return true;return false};
+/* Put p into the given order under a parent; only records that change are saved */
+const reorder=(list,p,parent)=>{const out=[];list.forEach((q,i)=>{if(q.order!==i+1||q===p&&q.parent!==parent)out.push({...q,order:i+1,parent:q===p?parent:q.parent})});if(out.length)commit(out)};
+const move=(n,target,where)=>{
+  if(inside(target,n))return;const parent=where==='into'?target:target.up;if(!parent)return;
+  const list=parent.kids.filter(k=>k!==n).map(k=>k.p),at=where==='into'?list.length:list.indexOf(target.p)+(where==='after'?1:0);
+  list.splice(at,0,n.p);folded.delete(parent.p.id);keepFolds();sel=n.p.id;reorder(list,n.p,parent.p.id);refresh();reveal(sel)};
+const removePoint=async n=>{
+  const all=[],walk=x=>{all.push(x.p);x.kids.forEach(walk)};walk(n);
+  if(all.length>1&&!await ask('Delete “'+n.p.text+'”?',`This also deletes the ${all.length-1} point${all.length>2?'s':''} under it. You can undo this.`,[],'Delete'))return;
+  sel=n.up.p.id;commit(all.map(p=>({...p,del:true})))};
+const moveTo=n=>{
+  const d=$('dlg'),q=el('input',{id:'mq',placeholder:'Search points',autocomplete:'off','aria-label':'Search points'}),box=el('div',{class:'opts'});
+  const list=[],walk=x=>{if(x===n)return;list.push(x);x.kids.forEach(walk)};walk(tree.root);
+  const id=n.p.id,draw=()=>box.replaceChildren(...list.filter(x=>x.p.text.toLowerCase().includes(q.value.toLowerCase())).map(x=>{
+    const b=btn(x.p.text+(x===n.up?' (now here)':''),()=>{d.close();const a=tree.by.get(id),t=tree.by.get(x.p.id);if(a&&t)move(a,t,'into')});b.style.paddingLeft=14+x.d*20+'px';b.disabled=x===n.up;return b}));
+  q.oninput=draw;draw();d.replaceChildren(el('h2',{},'Move “'+n.p.text+'” under…'),el('div',{class:'row'},q,btn('Cancel',()=>d.close())),box);d.showModal()};
+
+/* ---------- mouse, touch and pen ---------- */
+const ptr=new Map();let act=null,hold=0,edge=0;
+const local=e=>{const r=stage.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const clearDrop=()=>{for(const o of nodes.values())o.box.classList.remove('into','before','after')};
+const endDrag=()=>{cancelAnimationFrame(edge);clearDrop();act?.ghost?.remove();if(act?.id)nodes.get(act.id)?.box.classList.remove('moving')};
+const beginDrag=()=>{
+  if(!act?.id||!tree?.by.get(act.id)?.up)return false;act.mode='drag';leaveEdit();
+  act.ghost=el('div',{class:'ghost'},tree.by.get(act.id).p.text);document.body.append(act.ghost);nodes.get(act.id)?.box.classList.add('moving');
+  const pan=()=>{const p=act.at,m=44,W=stage.clientWidth,H=stage.clientHeight;const dx=p.x<m?9:p.x>W-m?-9:0,dy=p.y<m?9:p.y>H-m?-9:0;if(dx||dy){view.x+=dx;view.y+=dy;applyView();drag()}edge=requestAnimationFrame(pan)};pan();drag();return true};
+const drag=()=>{
+  const r=stage.getBoundingClientRect(),p=act.at;act.ghost.style.left=r.left+p.x+'px';act.ghost.style.top=r.top+p.y+'px';
+  const x=(p.x-view.x)/view.k,y=(p.y-view.y)/view.k,me=tree.by.get(act.id);clearDrop();act.drop=null;if(!me)return;
+  for(const id of nodes.keys()){const n=tree.by.get(id);if(!n||x<n.x-10||x>n.x+n.w+10||y<n.y-5||y>n.y+n.h+5||inside(n,me))continue;
+    const f=(y-n.y)/n.h,where=!n.up?'into':f<.25?'before':f>.75?'after':'into';act.drop={id,where};nodes.get(id).box.classList.add(where);
+    act.ghost.textContent=me.p.text+(where==='into'?' → under ':' → '+where+' ')+n.p.text;return}
+  act.ghost.textContent=me.p.text};
+const pinch=()=>{const[a,b]=[...ptr.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1}};
+stage.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button>1)return;
+  const p=local(e);ptr.set(e.pointerId,p);stage.setPointerCapture(e.pointerId);clearTimeout(hold);
+  if(ptr.size===2){endDrag();act={mode:'pinch',...pinch()};return}if(ptr.size>2)return;
+  const box=e.target.closest('.pt'),isFold=!!e.target.closest('.fold');
+  act={mode:'wait',id:isFold?null:box?.dataset.id,fold:isFold&&box.dataset.id,from:p,at:p,mouse:e.pointerType==='mouse'};
+  if(act.id&&!act.mouse)hold=setTimeout(()=>act?.mode==='wait'&&beginDrag(),420)});
+stage.addEventListener('pointermove',e=>{
+  if(!ptr.has(e.pointerId)||!act)return;const p=local(e),was=ptr.get(e.pointerId);ptr.set(e.pointerId,p);
+  if(act.mode==='pinch'){if(ptr.size<2)return;const q=pinch();view.x+=q.x-act.x;view.y+=q.y-act.y;zoomAt(q.x,q.y,q.d/act.d);Object.assign(act,q);return}
+  act.at=p;
+  if(act.mode==='wait'&&Math.hypot(p.x-act.from.x,p.y-act.from.y)>(act.mouse?5:9)){clearTimeout(hold);if(!(act.mouse&&act.id&&beginDrag())){act.mode='pan';stage.classList.add('pan');view.x+=p.x-act.from.x;view.y+=p.y-act.from.y;applyView()}}
+  else if(act.mode==='pan'){view.x+=p.x-was.x;view.y+=p.y-was.y;applyView()}
+  else if(act.mode==='drag')drag()});
+const lift=e=>{
+  if(!ptr.delete(e.pointerId))return;clearTimeout(hold);const a=act;
+  if(a?.mode==='pinch'){if(ptr.size===1)act={mode:'pan',at:[...ptr.values()][0]};else if(!ptr.size)act=null;return}
+  if(ptr.size)return;endDrag();stage.classList.remove('pan');act=null;if(!a||e.type==='pointercancel')return;
+  if(a.mode==='drag'){const n=tree?.by.get(a.id),t=a.drop&&tree.by.get(a.drop.id);if(n&&t)move(n,t,a.drop.where)}
+  else if(a.mode==='wait'){if(a.fold)toggle(a.fold);else if(a.id)select(a.id);else{closeLib();select(null)}}};
+stage.addEventListener('pointerup',lift);stage.addEventListener('pointercancel',lift);
+stage.addEventListener('wheel',e=>{e.preventDefault();const p=local(e),d=e.deltaY*(e.deltaMode?30:1);zoomAt(p.x,p.y,Math.exp(-Math.max(-240,Math.min(240,d))*(e.ctrlKey?.01:.0016)))},{passive:false});
+stage.addEventListener('contextmenu',e=>e.preventDefault());
+stage.addEventListener('scroll',()=>{stage.scrollLeft=stage.scrollTop=0}); // keyboard focus must not scroll the canvas
+for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault());
+
+/* ---------- dialogs ---------- */
+/* fields: [{id,label,value,type,options}] → object of values, or null when cancelled */
+const ask=(title,text,fields,ok,check)=>new Promise(done=>{
+  const d=$('dlg'),err=el('p',{class:'src add',role:'alert'}),go=el('button',{type:'submit',class:'main'},ok);let out=null;
+  const make=f=>f.options?el('select',{id:f.id},...f.options.map(([v,t])=>el('option',{value:v,textContent:t,selected:v===f.value}))):el('input',{id:f.id,type:f.type||'text',value:f.value||'',required:true,autocomplete:'off',placeholder:f.hint||''});
+  const f=el('form',{onsubmit:async e=>{e.preventDefault();const v=Object.fromEntries(fields.map(x=>[x.id,$(x.id).value.trim()]));if(Object.values(v).some(x=>!x))return;
+    if(check){go.disabled=true;try{await check(v)}catch(x){err.textContent=x.message==='Failed to fetch'||x.message==='Load failed'?'Can’t reach GitHub. Check your internet connection.':x.message;go.disabled=false;return}}out=v;d.close()}},
+    el('h2',{},title),text?el('p',{},text):null,...fields.flatMap(x=>[el('label',{htmlFor:x.id},x.label),make(x)]),err,el('div',{class:'act'},go,btn('Cancel',()=>d.close())));
+  d.replaceChildren(f);d.onclose=()=>{if(d.open)return;d.onclose=null;done(out)};d.showModal()});
+
+/* ---------- lectures panel ---------- */
+const nextOrder=l=>l.length?l.at(-1).order+1:1;
+const addSubject=async()=>{const v=await ask('New subject','',[{id:'name',label:'Subject name',hint:'Module code and title'}],'Add subject');if(v)commit([{id:newId(),kind:'subject',name:v.name,order:nextOrder(alive('subject'))}])};
+const addLecture=async s=>{const v=await ask('New lecture','The title becomes the centre of a new mind map.',[{id:'name',label:'Lecture title'}],'Add lecture');if(!v)return;
+  const id=newId(),pid=newId();commit([{id,kind:'lecture',subject:s.id,name:v.name,order:nextOrder(alive('lecture',l=>l.subject===s.id))},{id:pid,kind:'point',lecture:id,parent:'',text:v.name,note:'',slide:'',by:'mine',order:1}]);closeLib();openLecture(id);select(pid)};
+const renameSubject=async s=>{const v=await ask('Rename subject','',[{id:'name',label:'Subject name',value:s.name}],'Save');if(v)commit([{...live(s.id)||s,name:v.name}])};
+const editLecture=async l=>{const v=await ask('Edit lecture','',[{id:'name',label:'Lecture title',value:l.name},{id:'subject',label:'Subject',value:l.subject,options:alive('subject').map(s=>[s.id,s.name])}],'Save');if(v)commit([{...live(l.id)||l,...v}])};
+const dropLectures=(ls,extra=[])=>commit([...extra,...ls,...ls.flatMap(l=>alive('point',p=>p.lecture===l.id))].map(r=>({...r,del:true})));
+const deleteLecture=async l=>{if(await ask('Delete “'+l.name+'”?','This deletes its whole mind map on all your devices. You can undo it until you close the page.',[],'Delete lecture'))dropLectures([l])};
+const deleteSubject=async s=>{const ls=alive('lecture',l=>l.subject===s.id);if(await ask('Delete “'+s.name+'”?',ls.length?`This also deletes its ${ls.length} lecture${ls.length>1?'s':''} on all your devices. You can undo it until you close the page.`:'',[],'Delete subject'))dropLectures(ls,[s])};
+const more=(name,items)=>()=>{const d=$('dlg');d.replaceChildren(el('h2',{},name),el('div',{class:'act'},...items.map(([t,f,c])=>btn(t,()=>{d.close();f()},c)),btn('Cancel',()=>d.close())));d.showModal()};
+const backup=async()=>{
+  const data=JSON.stringify({app:'lecture-map',version:1,records:[...recs.values()].filter(r=>!r.del)},null,1),d=new Date(),name=`mind-maps-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+  if(inClaude){const dl=await window.claude.use('downloads').catch(()=>null);if(!dl)return ask('Backup unavailable','This view can’t save files. Open the page in your browser and try again.',[],'OK');await dl.save({filename:name,data}).catch(()=>{});return}
+  const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));el('a',{href:u,download:name}).click();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+$('file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;let list;
+  try{const j=JSON.parse(await f.text());if(j.app!=='lecture-map')throw 0;list=j.records.map(clean).filter(Boolean)}catch{return ask('Can’t read that file','Choose a mind map file saved by this app.',[],'OK')}
+  const same=(a,b)=>JSON.stringify({...a,t:0})===JSON.stringify({...b,t:0}),fresh=list.filter(r=>!recs.has(r.id)),diff=list.filter(r=>recs.has(r.id)&&!same(r,recs.get(r.id)));
+  if(!fresh.length&&!diff.length)return ask('Nothing to add','Everything in that file is already here.',[],'OK');
+  let use=fresh;
+  if(diff.length){const v=await ask('Add from file',`${fresh.length} new item${fresh.length===1?'':'s'}. ${diff.length} item${diff.length===1?' is':'s are'} different here, or deleted here.`,[{id:'keep',label:'For the ones that differ',value:'mine',options:[['mine','Keep what I have now'],['file','Use the version in the file']]}],'Add');if(!v)return;if(v.keep==='file')use=[...fresh,...diff]}
+  if(!use.length)return;commit(use);if(!live(lec)){const l=use.find(r=>r.kind==='lecture');if(l)openLecture(l.id)}};
+const setupSync=async()=>{
+  const v=await ask('Sync between devices','Your maps are kept in a private GitHub repository that only you can open. Enter the same details on each device. The token is stored on this device.',[{id:'repo',label:'Private repository',hint:'your-name/mind-map-data',value:ghSync.cfg?.repo},{id:'token',label:'Access token',type:'password'}],'Connect',async v=>{
+    v.repo=v.repo.replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'');if(!/^[\w.-]+\/[\w.-]+$/.test(v.repo))throw Error('Write the repository as name/repository.');await ghSync.check(v)});
+  if(v)ghSync.now()};
+const closeLib=()=>{$('lib').hidden=true;$('bLib').setAttribute('aria-expanded',false)};
+const drawLib=()=>{
+  if($('lib').hidden)return;const subs=alive('subject');
+  const orphans=alive('lecture',l=>!live(l.subject));
+  const row=l=>{const b=btn(l.name,()=>{closeLib();openLecture(l.id)},l.id===lec?'on':'');return el('div',{class:'row'},b,btn('Edit',more(l.name,[['Rename or change subject',()=>editLecture(l),'main'],['Delete lecture',()=>deleteLecture(l),'danger']])))};
+  $('lib').replaceChildren(el('div',{class:'top'},el('h2',{},'Lectures'),btn('Close',closeLib)),
+    ...subs.map(s=>el('section',{class:'sub'},el('div',{class:'row'},el('h3',{},s.name),btn('Edit',more(s.name,[['Rename subject',()=>renameSubject(s),'main'],['Delete subject',()=>deleteSubject(s),'danger']]))),...alive('lecture',l=>l.subject===s.id).map(row),el('div',{class:'row'},btn('+ Add lecture',()=>addLecture(s))))),
+    ...(orphans.length?[el('section',{class:'sub'},el('h3',{},'No subject'),...orphans.map(row))]:[]),
+    el('div',{class:'act'},btn('+ Add subject',addSubject,'main'),btn('Add from file',()=>$('file').click()),btn('Back up all',backup),inClaude?null:btn(ghSync.cfg?'Sync settings':'Set up sync',setupSync)))};
+
+/* ---------- redraw everything that depends on the records ---------- */
+const refresh=()=>{
+  if(!live(lec)){const first=alive('subject').flatMap(s=>alive('lecture',l=>l.subject===s.id))[0]||alive('lecture')[0];if(first&&first.id!==lec)return openLecture(first.id);if(!first)lec=null}
+  const l=live(lec);if(sel&&!live(sel))sel=null;
+  $('hLec').textContent=l?.name||'Lecture Mind Maps';$('hSub').textContent=l&&live(l.subject)?.name||'';
+  if(act?.mode!=='drag'){if(sel){tree=buildTree();unfoldTo(sel)}drawMap()}
+  if(!editing)drawInfo();drawLib();
+  $('bUndo').disabled=!undo.length;$('bRedo').disabled=!redo.length;
+  $('empty').hidden=!!tree;$('eT').textContent=loaded?'No lectures yet':'Opening your lectures';$('eP').textContent=loaded?'Add a lecture yourself, or add one from a file.':'';$('eB').hidden=!loaded};
+$('bLib').onclick=$('eB').onclick=()=>{const o=$('lib').hidden;$('lib').hidden=!o;$('bLib').setAttribute('aria-expanded',o);drawLib()};
+$('bFit').onclick=fit;$('bIn').onclick=()=>zoomMid(1.25);$('bOut').onclick=()=>zoomMid(.8);$('bFold').onclick=()=>foldAll(true);$('bOpen').onclick=()=>foldAll(false);
+$('bUndo').onclick=()=>step(undo,redo,0);$('bRedo').onclick=()=>step(redo,undo,1);
+addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,select,dialog'))return;const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+  if(c&&k==='z'){e.preventDefault();e.shiftKey?step(redo,undo,1):step(undo,redo,0)}else if(c&&k==='y'){e.preventDefault();step(redo,undo,1)}
+  else if(c||e.altKey)return;else if(k==='f')fit();else if(k==='+'||k==='=')zoomMid(1.25);else if(k==='-')zoomMid(.8);
+  else if(k==='escape'){closeLib();select(null)}else if(k==='f2'&&sel)startEdit({id:sel});else if(k==='delete'&&sel&&tree.by.get(sel)?.up)removePoint(tree.by.get(sel))});
+let size='';const ro=new ResizeObserver(()=>{const s=stage.clientWidth+'x'+stage.clientHeight;placeTools();if(size&&s!==size&&tree&&!editing)fit();size=s});ro.observe(stage);
+
+/* ---------- start ---------- */
+const start=async()=>{
+  applyView();
+  try{idb=await openLocal();for(const x of await loadLocal()){const r=clean(x);if(r)recs.set(r.id,r)}}catch{localOK=false}
+  merge(pref('waiting')||[],false);
+  if(recs.size)loaded=true;
+  await Promise.race([document.fonts?.ready,new Promise(r=>setTimeout(r,1500))]);
+  const d=pref('draft');if(lec&&live(lec))openLecture(lec);else refresh();
+  if(d&&d.lec===lec&&live(d.id||d.parent)){sel=d.id||d.parent;refresh();startEdit(d.id?{id:d.id}:{parent:d.parent},d)}
+  document.fonts?.addEventListener?.('loadingdone',()=>drawMap());
+  sync.start();
+  if(!inClaude){navigator.storage?.persist?.().catch(()=>{});if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}};
+start();
+}
+</script></body></html>
