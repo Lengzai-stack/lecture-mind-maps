@@ -1,5 +1,5 @@
 // Keeps the app itself on the device so that it opens without internet. Lecture data is not handled here.
-const CACHE='lecture-map-1',FILES=['./','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const CACHE='lecture-map-2',FILES=['./','ai.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 const FONTS=['https://fonts.googleapis.com','https://fonts.gstatic.com'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('lecture-map-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
